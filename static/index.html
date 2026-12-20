@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetRadar</title>
+  <style>
+    :root {
+      --bg-0: #1e1f22;
+      --bg-1: #2b2d31;
+      --bg-2: #313338;
+      --bg-3: #383a40;
+      --bg-hover: #3f4249;
+      --border: #3f4147;
+      --text-0: #f2f3f5;
+      --text-1: #b5bac1;
+      --text-2: #80848e;
+      --brand: #5865f2;
+      --brand-hover: #4752c4;
+      --green: #23a55a;
+      --amber: #f0b232;
+      --red: #da373c;
+      --font: "gg sans", "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg-0);
+      color: var(--text-0);
+      font-family: var(--font);
+      font-size: 14px;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: #1a1b1e; border-radius: 99px; border: 2px solid transparent; background-clip: content-box; }
+    ::-webkit-scrollbar-thumb:hover { background: #4e5058; border: 2px solid transparent; background-clip: content-box; }
+
+    .app { display: flex; flex-direction: column; height: 100vh; }
+
+    /* TOP BAR */
+    .topbar {
+      height: 56px;
+      padding: 0 18px;
+      background: var(--bg-0);
+      border-bottom: 1px solid #26282c;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 32px; height: 32px;
+      border-radius: 9px;
+      background: var(--brand);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+    .brand-name { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--bg-1);
+      border: 1px solid #26282c;
+      color: var(--text-0);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .status-pill:hover { background: var(--bg-3); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .status-pill.alert .status-dot { background: var(--red); }
+
+    .top-right { display: flex; align-items: center; gap: 8px; }
+    .speed-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: var(--bg-1);
+      border: 1px solid #26282c;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-1);
+    }
+    #spark { width: 64px; height: 20px; display: block; }
+
+    .btn {
+      appearance: none;
+      border: none;
+      background: var(--bg-3);
+      color: var(--text-0);
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.12s ease, transform 0.08s ease;
+    }
+    .btn:hover { background: var(--bg-hover); }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--brand); color: #fff; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.22); }
+    .btn-primary:hover { background: var(--brand-hover); }
+    .btn-danger { background: transparent; color: var(--text-2); }
+    .btn-danger:hover { background: var(--red); color: #fff; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 6px; }
+
+    /* MAIN */
+    .main {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-2);
+    }
+
+    .upper {
+      flex: 0 0 55%;
+      min-height: 290px;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      border-bottom: 1px solid #232528;
+    }
+
+    /* MAP */
+    .map-wrap {
+      position: relative;
+      background: #1b1d21;
+      overflow: hidden;
+      border-right: 1px solid #232528;
+    }
+    #worldCanvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    #worldCanvas:active { cursor: grabbing; }
+
+    .map-stats {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      display: flex;
+      gap: 8px;
+      z-index: 6;
+      pointer-events: none;
+    }
+    .stat-box {
+      background: rgba(30, 31, 34, 0.92);
+      border: 1px solid #2f3136;
+      border-radius: 8px;
+      padding: 6px 10px;
+      pointer-events: auto;
+    }
+    .stat-box small { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); font-weight: 700; }
+    .stat-box strong { font-family: var(--mono); font-size: 14px; }
+
+    .map-btns {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      display: flex;
+      gap: 5px;
+      z-index: 6;
+    }
+
+    .spotlight {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-0);
+      border: 1px solid var(--brand);
+      border-radius: 9px;
+      padding: 6px 8px 6px 12px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 12;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .spotlight.show { display: flex; }
+
+    .map-footer {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .legend {
+      display: flex;
+      gap: 14px;
+      background: rgba(30, 31, 34, 0.92);
+      border: 1px solid #2f3136;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      color: var(--text-1);
+      pointer-events: auto;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot.g { background: var(--green); }
+    .dot.b { background: #7289da; }
+    .dot.a { background: var(--amber); }
+    .dot.r { background: var(--red); }
+
+    .origin-chip {
+      background: rgba(30, 31, 34, 0.92);
+      border: 1px solid #2f3136;
+      color: var(--text-1);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      pointer-events: auto;
+    }
+
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 12px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+      z-index: 20;
+      display: none;
+      max-width: 250px;
+    }
+
+    .city-card {
+      position: absolute;
+      top: 56px;
+      right: 14px;
+      width: 264px;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      z-index: 15;
+      display: none;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+    .city-card.show { display: block; }
+
+    /* APPS SIDEBAR */
+    .apps-col {
+      background: var(--bg-1);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .col-head {
+      height: 46px;
+      padding: 0 14px;
+      border-bottom: 1px solid #232528;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .apps-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .app-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+    .app-row:hover { background: var(--bg-2); }
+    .app-row.active { background: rgba(88, 101, 242, 0.22); }
+    .app-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .app-avatar {
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      background: var(--bg-0);
+      color: var(--text-0);
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .app-row.active .app-avatar { background: var(--brand); }
+    .app-name { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app-sub { font-size: 11.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app-count { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--text-1); flex-shrink: 0; }
+
+    /* LOWER TABLE */
+    .lower {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-2);
+    }
+    .table-bar {
+      height: 50px;
+      padding: 0 16px;
+      border-bottom: 1px solid #26282c;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .tabs { display: flex; gap: 4px; }
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--text-1);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .tab:hover { background: var(--bg-3); color: var(--text-0); }
+    .tab.active { background: var(--bg-3); color: var(--text-0); }
+
+    .input {
+      background: var(--bg-0);
+      border: 1px solid #26282c;
+      color: var(--text-0);
+      font-size: 12.5px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--brand); }
+
+    .tech-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); cursor: pointer; user-select: none; }
+
+    .table-scroll { flex: 1; overflow: auto; min-height: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-1);
+      color: var(--text-2);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: left;
+      padding: 8px 16px;
+      border-bottom: 1px solid #232528;
+      z-index: 2;
+    }
+    td {
+      padding: 8px 16px;
+      border-bottom: 1px solid #2a2c31;
+      vertical-align: middle;
+    }
+    tbody tr:hover { background: var(--bg-3); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .b-trusted { background: rgba(114, 137, 218, 0.16); color: #a5b4fc; }
+    .b-external { background: rgba(240, 178, 50, 0.16); color: #f0b232; }
+    .b-watch { background: rgba(218, 55, 60, 0.2); color: #f87171; }
+    .b-lan { background: rgba(35, 165, 90, 0.18); color: #57f287; }
+
+    .mono { font-family: var(--mono); }
+    .empty { text-align: center; color: var(--text-2); padding: 28px; font-size: 13px; }
+
+    .toast-rack { position: fixed; bottom: 16px; right: 16px; display: flex; flex-direction: column; gap: 6px; z-index: 100; }
+    .toast {
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      color: var(--text-0);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+        </div>
+        <span class="brand-name">NetRadar</span>
+      </div>
+
+      <button class="status-pill" id="statusPill">
+        <span class="status-dot"></span>
+        <span id="statusText">Scanning...</span>
+      </button>
+
+      <div class="top-right">
+        <div class="speed-chip">
+          <canvas id="spark" width="64" height="20"></canvas>
+          <span>Down <strong style="color:var(--text-0)" id="spdDown">0 KB/s</strong></span>
+          <span>Up <strong style="color:var(--text-0)" id="spdUp">0 KB/s</strong></span>
+        </div>
+        <button class="btn" id="btnPause">Pause</button>
+        <a class="btn btn-primary" href="/api/export">Export</a>
+      </div>
+    </header>
+
+    <div class="main">
+      <div class="upper">
+        <div class="map-wrap" id="mapStage">
+          <canvas id="worldCanvas"></canvas>
+
+          <div class="map-stats">
+            <div class="stat-box"><small>Apps</small><strong id="stApps">0</strong></div>
+            <div class="stat-box"><small>Countries</small><strong id="stCountries">0</strong></div>
+            <div class="stat-box"><small>Connections</small><strong id="stConns">0</strong></div>
+          </div>
+
+          <div class="spotlight" id="spotBar">
+            <span id="spotLabel" style="font-size:12.5px;font-weight:700"></span>
+            <button class="btn btn-sm" id="btnSpotFolder" style="display:none">Folder</button>
+            <button class="btn btn-sm btn-danger" id="btnSpotQuit" style="display:none">Quit</button>
+            <button class="btn btn-sm btn-primary" id="btnClearSpot">All</button>
+          </div>
+
+          <div class="map-btns">
+            <button class="btn btn-sm" id="btnZIn">+</button>
+            <button class="btn btn-sm" id="btnZOut">-</button>
+            <button class="btn btn-sm" id="btnZFit">Reset</button>
+          </div>
+
+          <div class="map-footer">
+            <div class="legend">
+              <span><i class="dot g"></i> This PC</span>
+              <span><i class="dot b"></i> Known</span>
+              <span><i class="dot a"></i> External</span>
+              <span><i class="dot r"></i> Watch</span>
+            </div>
+            <div class="origin-chip" id="originChip">Locating...</div>
+          </div>
+
+          <div class="tooltip" id="mapTip"></div>
+
+          <div class="city-card" id="cityCard">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <strong id="ccTitle" style="font-size:13.5px"></strong>
+              <button class="btn btn-sm" id="btnCloseCc">Close</button>
+            </div>
+            <div id="ccBody" style="font-size:12px;color:var(--text-1);display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+        </div>
+
+        <aside class="apps-col">
+          <div class="col-head">
+            <span>Apps</span>
+            <span style="font-size:11.5px;color:var(--text-2);font-weight:600" id="appsCount">0</span>
+          </div>
+          <div class="apps-list" id="appsList"></div>
+        </aside>
+      </div>
+
+      <section class="lower">
+        <div class="table-bar">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="tabs" id="tabGroup">
+              <button class="tab active" data-tab="conns">Connections</button>
+              <button class="tab" data-tab="live">Activity</button>
+              <button class="tab" data-tab="ports">Listening ports</button>
+            </div>
+            <label class="tech-check">
+              <input type="checkbox" id="chkTech" />
+              IPs &amp; ports
+            </label>
+          </div>
+          <input class="input" id="searchBox" style="width:210px" placeholder="Search" />
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead id="tHead"></thead>
+            <tbody id="tBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast-rack" id="toastRack"></div>
+
+  <script>
+    (() => {
+      let worldGeo = [];
+      let data = null;
+      let paused = false;
+      let spotlightApp = null;
+      let activeTab = "conns";
+      let showTech = false;
+      let searchQ = "";
+      let selectedCity = null;
+      let hoveredCity = null;
+
+      const view = { zoom: 1.0, panX: 0, panY: 0, dragging: false, moved: false, sx: 0, sy: 0, px: 0, py: 0 };
+
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      const fmtSpd = (k) => k >= 1024 ? (k / 1024).toFixed(2) + " MB/s" : k.toFixed(1) + " KB/s";
+
+      function riskMeta(r) {
+        if (r === "watch") return { label: "Watch", cls: "b-watch", col: "#da373c" };
+        if (r === "external") return { label: "External", cls: "b-external", col: "#f0b232" };
+        if (r === "lan") return { label: "Local", cls: "b-lan", col: "#23a55a" };
+        return { label: "Known", cls: "b-trusted", col: "#7289da" };
+      }
+
+      function toast(msg) {
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.textContent = msg;
+        document.getElementById("toastRack").appendChild(el);
+        setTimeout(() => el.remove(), 2400);
+      }
+
+      function connect() {
+        const proto = location.protocol === "https:" ? "wss" : "ws";
+        const ws = new WebSocket(`${proto}://${location.host}/ws`);
+        ws.onmessage = (ev) => {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === "radar_update" && !paused) {
+            data = msg.data;
+            renderUI();
+          }
+        };
+        ws.onclose = () => setTimeout(connect, 2000);
+      }
+
+      function drawSpark(hist) {
+        const c = document.getElementById("spark");
+        const ctx = c.getContext("2d");
+        ctx.clearRect(0, 0, c.width, c.height);
+        if (!hist || hist.length < 2) return;
+        const maxV = Math.max(25, ...hist.map(d => Math.max(d.down, d.up)));
+        ctx.beginPath();
+        hist.forEach((d, i) => {
+          const x = (i / (hist.length - 1)) * c.width;
+          const y = c.height - 2 - (d.down / maxV) * (c.height - 4);
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = "#7289da";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+
+      // MAP
+      const canvas = document.getElementById("worldCanvas");
+      const ctx = canvas.getContext("2d");
+      let W = 900, H = 400;
+
+      function resizeMap() {
+        const r = document.getElementById("mapStage").getBoundingClientRect();
+        if (r.width < 10 || r.height < 10) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = r.width; H = r.height;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", resizeMap);
+
+      function project(lon, lat) {
+        const cl = Math.max(-58, Math.min(82, lat));
+        const nx = (lon + 180) / 360;
+        const ny = (82 - cl) / 140;
+        const base = Math.min(W / 2.15, H / 1.0);
+        const wW = base * 2.15 * view.zoom;
+        const wH = base * 1.0 * view.zoom;
+        return {
+          x: (W - wW) / 2 + view.panX + nx * wW,
+          y: (H - wH) / 2 + view.panY + ny * wH
+        };
+      }
+
+      function drawMap(ts) {
+        ctx.clearRect(0, 0, W, H);
+
+        // Subtle matte grid
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.03)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let lon = -150; lon <= 150; lon += 30) {
+          const a = project(lon, 80), b = project(lon, -55);
+          ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+        }
+        for (let lat = -40; lat <= 60; lat += 20) {
+          const a = project(-180, lat), b = project(180, lat);
+          ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+        }
+        ctx.stroke();
+
+        // Matte continents
+        if (worldGeo.length) {
+          ctx.fillStyle = "#292c33";
+          ctx.strokeStyle = "#3a3e47";
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          for (const f of worldGeo) {
+            const polys = f.t === "Polygon" ? [f.c] : f.c;
+            for (const poly of polys) {
+              const ring = poly[0];
+              if (!ring || ring.length < 3) continue;
+              for (let k = 0; k < ring.length; k++) {
+                const p = project(ring[k][0], ring[k][1]);
+                k === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+              }
+              ctx.closePath();
+            }
+          }
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        if (!data) { requestAnimationFrame(drawMap); return; }
+
+        const orig = data.origin || { lat: 30, lon: 31 };
+        const oPt = project(orig.lon, orig.lat);
+        const nodes = data.nodes || [];
+        const t = ts * 0.001;
+
+        // Arcs
+        for (let i = 0; i < nodes.length; i++) {
+          const nd = nodes[i];
+          const match = !spotlightApp || nd.apps.includes(spotlightApp);
+          const dst = project(nd.lon, nd.lat);
+          const col = riskMeta(nd.risk).col;
+          const focus = (selectedCity && selectedCity.id === nd.id) || (hoveredCity && hoveredCity.id === nd.id);
+
+          const dist = Math.hypot(dst.x - oPt.x, dst.y - oPt.y);
+          const cx = (oPt.x + dst.x) * 0.5;
+          const cy = (oPt.y + dst.y) * 0.5 - Math.min(125, dist * 0.25 + 14);
+
+          ctx.beginPath();
+          ctx.moveTo(oPt.x, oPt.y);
+          ctx.quadraticCurveTo(cx, cy, dst.x, dst.y);
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = !match ? 0.08 : (focus || spotlightApp ? 0.88 : 0.42);
+          ctx.lineWidth = focus || (spotlightApp && match) ? 2.0 : 1.3;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+
+          if (match) {
+            const u = (t * (0.24 + (i % 4) * 0.04) + i * 0.19) % 1;
+            const inv = 1 - u;
+            const px = inv * inv * oPt.x + 2 * inv * u * cx + u * u * dst.x;
+            const py = inv * inv * oPt.y + 2 * inv * u * cy + u * u * dst.y;
+            ctx.beginPath();
+            ctx.arc(px, py, spotlightApp ? 2.8 : 2.0, 0, Math.PI * 2);
+            ctx.fillStyle = "#f2f3f5";
+            ctx.fill();
+          }
+        }
+
+        // Destination dots
+        for (const nd of nodes) {
+          const match = !spotlightApp || nd.apps.includes(spotlightApp);
+          const dst = project(nd.lon, nd.lat);
+          const col = riskMeta(nd.risk).col;
+          const baseR = Math.min(9.5, 3.6 + Math.sqrt(nd.count) * 1.25);
+          const focus = (selectedCity && selectedCity.id === nd.id) || (hoveredCity && hoveredCity.id === nd.id);
+          const r = focus ? baseR + 2.2 : baseR;
+
+          ctx.globalAlpha = match ? 1 : 0.18;
+          ctx.beginPath();
+          ctx.arc(dst.x, dst.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = "#1b1d21";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          if (match && (focus || spotlightApp || nd.count >= 4)) {
+            ctx.font = "600 11px 'Segoe UI', sans-serif";
+            ctx.fillStyle = "#f2f3f5";
+            ctx.fillText(nd.city, dst.x + r + 5, dst.y + 4);
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // Home dot
+        ctx.beginPath();
+        ctx.arc(oPt.x, oPt.y, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#23a55a";
+        ctx.fill();
+        ctx.strokeStyle = "#f2f3f5";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        requestAnimationFrame(drawMap);
+      }
+
+      function hitNode(mx, my) {
+        if (!data?.nodes) return null;
+        let best = null, bestD = 15;
+        for (const nd of data.nodes) {
+          const p = project(nd.lon, nd.lat);
+          const d = Math.hypot(mx - p.x, my - p.y);
+          if (d < bestD) { bestD = d; best = nd; }
+        }
+        return best;
+      }
+
+      canvas.addEventListener("mousedown", (e) => {
+        view.dragging = true; view.moved = false;
+        view.sx = e.clientX; view.sy = e.clientY;
+        view.px = view.panX; view.py = view.panY;
+      });
+      window.addEventListener("mousemove", (e) => {
+        const r = canvas.getBoundingClientRect();
+        const mx = e.clientX - r.left, my = e.clientY - r.top;
+        if (view.dragging) {
+          const dx = e.clientX - view.sx, dy = e.clientY - view.sy;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) view.moved = true;
+          view.panX = view.px + dx; view.panY = view.py + dy;
+          return;
+        }
+        if (mx >= 0 && my >= 0 && mx <= r.width && my <= r.height) {
+          const nd = hitNode(mx, my);
+          hoveredCity = nd;
+          const tip = document.getElementById("mapTip");
+          if (nd) {
+            canvas.style.cursor = "pointer";
+            tip.style.display = "block";
+            tip.style.left = Math.min(r.width - 250, mx + 14) + "px";
+            tip.style.top = Math.max(12, my - 12) + "px";
+            tip.innerHTML = `
+              <div style="font-weight:700">${esc(nd.city)}, ${esc(nd.country)}</div>
+              <div style="color:var(--text-2);margin-top:2px">${esc(nd.orgs.slice(0, 2).join(", "))}</div>
+              <div style="color:var(--text-1);margin-top:3px">${esc(nd.apps.slice(0, 4).join(", "))}</div>
+            `;
+          } else {
+            canvas.style.cursor = "grab";
+            tip.style.display = "none";
+          }
+        }
+      });
+      window.addEventListener("mouseup", (e) => {
+        if (!view.dragging) return;
+        view.dragging = false;
+        if (!view.moved) {
+          const r = canvas.getBoundingClientRect();
+          const nd = hitNode(e.clientX - r.left, e.clientY - r.top);
+          if (nd) openCityCard(nd);
+        }
+      });
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        view.zoom = Math.max(0.85, Math.min(5.5, view.zoom * (e.deltaY < 0 ? 1.18 : 0.85)));
+      }, { passive: false });
+
+      document.getElementById("btnZIn").onclick = () => { view.zoom = Math.min(5.5, view.zoom * 1.25); };
+      document.getElementById("btnZOut").onclick = () => { view.zoom = Math.max(0.85, view.zoom * 0.8); };
+      document.getElementById("btnZFit").onclick = () => { view.zoom = 1.0; view.panX = 0; view.panY = 0; };
+      document.getElementById("btnCloseCc").onclick = () => { selectedCity = null; document.getElementById("cityCard").classList.remove("show"); };
+
+      function openCityCard(nd) {
+        selectedCity = nd;
+        const rm = riskMeta(nd.risk);
+        document.getElementById("ccTitle").textContent = `${nd.city}, ${nd.country}`;
+        const body = document.getElementById("ccBody");
+        body.innerHTML = `
+          <div><span class="badge ${rm.cls}">${rm.label}</span> &middot; ${nd.count} active</div>
+          <div><strong style="color:var(--text-0)">Apps:</strong> ${esc(nd.apps.join(", "))}</div>
+          <div><strong style="color:var(--text-0)">Network:</strong> ${esc(nd.orgs.join(", "))}</div>
+          <div style="display:flex;gap:6px;margin-top:2px">
+            <button class="btn btn-primary btn-sm" id="ccFilterBtn">Filter</button>
+            <button class="btn btn-sm" id="ccWatchBtn">Watch IP</button>
+          </div>
+        `;
+        document.getElementById("ccFilterBtn").onclick = () => {
+          searchQ = nd.country.toLowerCase();
+          document.getElementById("searchBox").value = nd.country;
+          renderTable();
+        };
+        document.getElementById("ccWatchBtn").onclick = () => toggleWatch(nd.ips[0] || "");
+        document.getElementById("cityCard").classList.add("show");
+      }
+
+      // RENDER
+      function renderUI() {
+        if (!data) return;
+        const v = data.vitals || {};
+        const st = data.stats || {};
+
+        document.getElementById("spdDown").textContent = fmtSpd(v.down_kbps || 0);
+        document.getElementById("spdUp").textContent = fmtSpd(v.up_kbps || 0);
+        drawSpark(data.bandwidth_history || []);
+
+        document.getElementById("stApps").textContent = st.unique_apps || 0;
+        document.getElementById("stCountries").textContent = st.unique_countries || 0;
+        document.getElementById("stConns").textContent = st.active_connections || 0;
+        document.getElementById("appsCount").textContent = st.unique_apps || 0;
+
+        const sp = document.getElementById("statusPill");
+        if ((st.flagged_count || 0) > 0) {
+          sp.classList.add("alert");
+          document.getElementById("statusText").textContent = `${st.flagged_count} flagged`;
+        } else {
+          sp.classList.remove("alert");
+          document.getElementById("statusText").textContent = `${st.unique_apps || 0} apps · ${st.unique_countries || 0} countries`;
+        }
+
+        const o = data.origin || {};
+        document.getElementById("originChip").textContent = `${o.city || "Local"}${o.countryCode ? ", " + o.countryCode : ""}`;
+
+        updateSpotBar();
+        renderApps();
+        renderTable();
+      }
+
+      function updateSpotBar() {
+        const bar = document.getElementById("spotBar");
+        if (!spotlightApp || !data) { bar.classList.remove("show"); return; }
+        const a = (data.apps || []).find(x => x.app === spotlightApp);
+        if (!a) { spotlightApp = null; bar.classList.remove("show"); return; }
+        document.getElementById("spotLabel").textContent = `${a.app} (${a.connections})`;
+        const fb = document.getElementById("btnSpotFolder");
+        const qb = document.getElementById("btnSpotQuit");
+        fb.style.display = a.exe ? "inline-flex" : "none";
+        fb.onclick = () => revealExe(a.exe);
+        qb.style.display = !a.protected ? "inline-flex" : "none";
+        qb.onclick = () => quitApp(a.pids, a.app);
+        bar.classList.add("show");
+      }
+
+      function renderApps() {
+        const list = document.getElementById("appsList");
+        const apps = (data && data.apps) || [];
+        if (!apps.length) {
+          list.innerHTML = `<div class="empty">No active apps.</div>`;
+          return;
+        }
+        list.innerHTML = apps.map(a => {
+          const initials = a.app.slice(0, 2).toUpperCase();
+          const sub = a.countries.length ? a.countries.slice(0, 2).join(", ") : (a.orgs[0] || "Local");
+          return `
+            <div class="app-row ${spotlightApp === a.app ? "active" : ""}" data-app="${esc(a.app)}">
+              <div class="app-left">
+                <div class="app-avatar">${esc(initials)}</div>
+                <div style="min-width:0">
+                  <div class="app-name">${esc(a.app)}</div>
+                  <div class="app-sub">${esc(sub)}</div>
+                </div>
+              </div>
+              <span class="app-count">${a.connections}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("appsList").addEventListener("click", (e) => {
+        const row = e.target.closest("[data-app]");
+        if (!row) return;
+        const name = row.dataset.app;
+        spotlightApp = (spotlightApp === name) ? null : name;
+        updateSpotBar();
+        renderApps();
+        renderTable();
+      });
+
+      document.getElementById("btnClearSpot").onclick = () => {
+        spotlightApp = null;
+        updateSpotBar();
+        renderApps();
+        renderTable();
+      };
+
+      function renderTable() {
+        if (!data) return;
+        const thead = document.getElementById("tHead");
+        const tbody = document.getElementById("tBody");
+        const q = searchQ;
+
+        if (activeTab === "conns") {
+          thead.innerHTML = `<tr><th>App</th><th>Organization</th><th>Location</th>${showTech ? "<th>Endpoint</th>" : ""}<th>Status</th><th>Actions</th></tr>`;
+          const rows = (data.connections || []).filter(c => {
+            if (spotlightApp && c.app !== spotlightApp) return false;
+            if (!q) return true;
+            return (
+              c.app.toLowerCase().includes(q) ||
+              c.org.toLowerCase().includes(q) ||
+              c.country.toLowerCase().includes(q) ||
+              c.city.toLowerCase().includes(q) ||
+              c.remote_ip.includes(q)
+            );
+          });
+          if (!rows.length) { tbody.innerHTML = `<tr><td colspan="${showTech ? 6 : 5}" class="empty">No matching connections.</td></tr>`; return; }
+
+          tbody.innerHTML = rows.slice(0, 120).map(c => {
+            const rm = riskMeta(c.risk);
+            const loc = c.city && c.city !== c.country ? `${c.city}, ${c.country}` : c.country;
+            return `
+              <tr>
+                <td>
+                  <strong>${esc(c.app)}</strong>
+                  ${showTech ? `<div class="mono" style="font-size:11px;color:var(--text-2)">${esc(c.process)} #${c.pid}</div>` : ""}
+                </td>
+                <td>${esc(c.org)}</td>
+                <td>${esc(loc)}</td>
+                ${showTech ? `<td class="mono" style="font-size:12px">${esc(c.remote_ip)}:${c.remote_port}</td>` : ""}
+                <td><span class="badge ${rm.cls}">${rm.label}</span></td>
+                <td>
+                  <div style="display:flex;gap:5px">
+                    <button class="btn btn-sm" data-act="watch" data-ip="${esc(c.remote_ip)}">Watch</button>
+                    ${c.exe ? `<button class="btn btn-sm" data-act="reveal" data-exe="${esc(c.exe)}">Folder</button>` : ""}
+                    ${!c.protected ? `<button class="btn btn-sm btn-danger" data-act="quit" data-pid="${c.pid}" data-app="${esc(c.app)}">Quit</button>` : ""}
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join("");
+        } else if (activeTab === "live") {
+          thead.innerHTML = `<tr><th>Time</th><th>App</th><th>Organization</th><th>Location</th><th>Status</th></tr>`;
+          const evs = (data.events || []).filter(e => !spotlightApp || e.app === spotlightApp);
+          if (!evs.length) { tbody.innerHTML = `<tr><td colspan="5" class="empty">No recent events.</td></tr>`; return; }
+          tbody.innerHTML = evs.map(e => {
+            const rm = riskMeta(e.risk);
+            return `
+              <tr>
+                <td class="mono" style="font-size:12px;color:var(--text-2)">${esc(e.time)}</td>
+                <td><strong>${esc(e.app)}</strong></td>
+                <td>${esc(e.org)}</td>
+                <td>${esc(e.location)}</td>
+                <td><span class="badge ${rm.cls}">${rm.label}</span></td>
+              </tr>
+            `;
+          }).join("");
+        } else {
+          thead.innerHTML = `<tr><th>App</th><th>Port</th><th>Service</th><th>Actions</th></tr>`;
+          const rows = (data.listening || []).filter(l => {
+            if (spotlightApp && l.app !== spotlightApp) return false;
+            if (!q) return true;
+            return l.app.toLowerCase().includes(q) || String(l.local_port).includes(q);
+          });
+          tbody.innerHTML = rows.map(l => `
+            <tr>
+              <td><strong>${esc(l.app)}</strong></td>
+              <td class="mono" style="color:var(--amber);font-weight:700">:${l.local_port}</td>
+              <td>${esc(l.service)}</td>
+              <td>${l.exe ? `<button class="btn btn-sm" data-act="reveal" data-exe="${esc(l.exe)}">Folder</button>` : ""}</td>
+            </tr>
+          `).join("");
+        }
+      }
+
+      document.getElementById("tBody").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-act]");
+        if (!b) return;
+        const act = b.dataset.act;
+        if (act === "watch") toggleWatch(b.dataset.ip);
+        else if (act === "reveal") revealExe(b.dataset.exe);
+        else if (act === "quit") quitApp([Number(b.dataset.pid)], b.dataset.app);
+      });
+
+      document.getElementById("tabGroup").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-tab]");
+        if (!b) return;
+        document.querySelectorAll("#tabGroup .tab").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        activeTab = b.dataset.tab;
+        renderTable();
+      });
+
+      document.getElementById("chkTech").onchange = (e) => { showTech = e.target.checked; renderTable(); };
+      document.getElementById("searchBox").oninput = (e) => { searchQ = e.target.value.trim().toLowerCase(); renderTable(); };
+      document.getElementById("btnPause").onclick = (e) => {
+        paused = !paused;
+        e.target.textContent = paused ? "Resume" : "Pause";
+      };
+      document.getElementById("statusPill").onclick = () => {
+        spotlightApp = null;
+        updateSpotBar();
+        renderApps();
+        renderTable();
+      };
+
+      async function toggleWatch(ip) {
+        if (!ip) return;
+        const r = await fetch("/api/watch-ip", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ip })
+        });
+        if (r.ok) {
+          const d = await r.json();
+          toast(d.watched ? `Watching ${ip}` : `Unwatched ${ip}`);
+        }
+      }
+
+      function revealExe(exe) {
+        fetch("/api/reveal-exe", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ exe })
+        });
+      }
+
+      async function quitApp(pids, name) {
+        if (!confirm(`Quit ${name}?`)) return;
+        const r = await fetch("/api/quit-app", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pids })
+        });
+        const d = await r.json();
+        toast(d.ok ? `Closed ${name}` : d.error);
+      }
+
+      async function init() {
+        resizeMap();
+        try {
+          const r = await fetch("/static/world_geo.json");
+          if (r.ok) worldGeo = await r.json();
+        } catch {}
+        requestAnimationFrame(drawMap);
+        connect();
+      }
+      init();
+    })();
+  </script>
+</body>
+</html>

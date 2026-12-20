@@ -1,0 +1,15 @@
+# Personal data (auto-generated per PC — contains IPs your PC connected to)
+geoip_cache.json
+netradar_report_*.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
