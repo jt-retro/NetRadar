@@ -2,6 +2,8 @@
 
 A live 3D globe that shows which apps on your Windows PC are connecting to where in the world, in real time.
 
+![NetRadar Demo](assets/NetRadar.gif)
+
 ## Features
 
 - Live globe of every outbound connection, grouped by app
