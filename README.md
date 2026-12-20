@@ -11,12 +11,7 @@ A live 3D globe that shows which apps on your Windows PC are connecting to where
 
 ## Quick Start (Windows)
 
-1. Install [Python 3.10+](https://www.python.org/downloads/) (check **Add to PATH**).
-2. Open a terminal in this folder and run:
-   ```powershell
-   pip install -r requirements.txt
-   ```
-3. Double-click **`Launch_NetRadar.bat`**.
+Double-click **`Launch_NetRadar.bat`**. On first run it checks for Python and the required packages, and asks before downloading anything that's missing.
 
 NetRadar runs only on `127.0.0.1:8766` and is not reachable from other devices.
 
