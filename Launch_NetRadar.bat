@@ -29,9 +29,9 @@ if not defined PY (
 )
 
 rem ---- Check required packages ----
-%PY% -c "import fastapi, uvicorn, psutil, requests" >nul 2>&1
+%PY% -c "import fastapi, uvicorn, websockets, psutil, requests" >nul 2>&1
 if errorlevel 1 (
-    echo NetRadar needs a few Python packages: fastapi, uvicorn, psutil, requests
+    echo NetRadar needs a few Python packages: fastapi, uvicorn, websockets, psutil, requests
     echo.
     choice /C YN /M "Download and install them now"
     if errorlevel 2 goto :abort
